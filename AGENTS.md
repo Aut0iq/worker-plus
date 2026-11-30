@@ -36,7 +36,7 @@ scripts/backup.sh /var/backups/prila          # pg_dump + photos
 
 - No local Rust / Postgres: Rust is checked by CI (`.github/workflows/ci.yml`:
   clippy + tests on every push).
-- Production: `http://185.28.173.203`, stack in `/opt/worker-plus`. Deploy steps:
+- Production: `https://185.28.173.203`, stack in `/opt/worker-plus`. Deploy steps:
   `NEEDTOFIX.md` («Выкатка»); image build with DNS retries: `/root/wp-build.sh`.
 - Scheduled task "worker-plus autopush" commits (`new changes`) and pushes every 5 min.
 - Old-PC tooling (`scripts/dev-db.sh`, offline cargo in WSL) is only needed on a

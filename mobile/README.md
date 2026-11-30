@@ -11,7 +11,7 @@ npm install
 npx expo start        # затем отсканировать QR в Expo Go (Android/iOS)
 ```
 
-Адрес API: переменная `EXPO_PUBLIC_API_URL` (по умолчанию `http://185.28.173.203`,
+Адрес API: переменная `EXPO_PUBLIC_API_URL` (по умолчанию `https://185.28.173.203`,
 в веб-версии — адрес, с которого открыта страница), либо поле «Адрес сервера» на
 экране входа (сохраняется в SecureStore, в вебе — в `localStorage`).
 

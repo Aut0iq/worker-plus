@@ -12,7 +12,7 @@ export class ApiError extends Error {
 }
 
 // the web build is served by the API server itself, so it talks to its own origin
-const defaultUrl = Platform.OS === 'web' ? window.location.origin : 'http://185.28.173.203';
+const defaultUrl = Platform.OS === 'web' ? window.location.origin : 'https://185.28.173.203';
 let baseUrl = (process.env.EXPO_PUBLIC_API_URL ?? defaultUrl).replace(/\/+$/, '');
 let token: string | null = null;
 let onUnauthorized: (() => void) | null = null;

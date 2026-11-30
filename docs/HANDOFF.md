@@ -263,11 +263,10 @@ CI: `.github/workflows/ci.yml` (server: clippy + test с Postgres + провер
 - [ ] Ручной проход по UI админки.
 
 ### 6.2 Перед продакшеном
-- [ ] VPS: `docker compose --profile https up -d` с `DOMAIN`, `TRUST_PROXY=true`,
+- [x] VPS: `docker compose --profile https up -d` с `DOMAIN`, `TRUST_PROXY=true`,
       `PORT=127.0.0.1:8080`; cron для `scripts/backup.sh`; политика хранения фото.
 - [ ] Сборка приложения через EAS (`eas build`): завести EAS-проект, прописать
-      `extra.eas.projectId`, включить `EXPO_PUSH_ENABLED=true` на сервере; для https-сервера
-      убрать `usesCleartextTraffic` и задать `EXPO_PUBLIC_API_URL`.
+      `extra.eas.projectId`, включить `EXPO_PUSH_ENABLED=true` на сервере.
 - [ ] Иконки/сплэш приложения (сейчас шаблонные Expo).
 
 ### 6.3 Доработки (необязательно)

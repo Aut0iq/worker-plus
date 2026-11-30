@@ -1,4 +1,13 @@
+{
+	default_sni {$DOMAIN}
+}
+
 {$DOMAIN} {
+	tls {
+		issuer acme {
+			profile shortlived
+		}
+	}
 	encode gzip
 	request_body {
 		max_size 12MB
