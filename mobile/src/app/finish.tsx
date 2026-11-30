@@ -8,31 +8,15 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { api, ApiError, errorText } from '@/api/client';
 import type { ActiveSessionResponse } from '@/api/types/ActiveSessionResponse';
 import type { SessionDto } from '@/api/types/SessionDto';
-import { Scanner, WEB_NO_CAMERA } from '@/components/Scanner';
+import { Scanner } from '@/components/Scanner';
 import { Button, Card, ErrorText } from '@/components/ui';
 import { makeStyles } from '@/theme';
 
 type Step = 'photo' | 'sending' | 'done';
 
-export default function FinishScreen() {
-  return Platform.OS === 'web' ? <WebNoCamera /> : <NativeFinish />;
-}
-
-function WebNoCamera() {
-  const styles = useStyles();
-  return (
-    <View style={styles.center}>
-      <Card>
-        <Text style={styles.sub}>{WEB_NO_CAMERA}</Text>
-        <Button title="Назад" onPress={() => router.back()} style={{ marginTop: 16 }} />
-      </Card>
-    </View>
-  );
-}
-
 // finishing = a photo of the work, then the komendant's finish QR (changes every 3 min);
 // the QR is scanned right before sending so it cannot go stale while the student shoots
-function NativeFinish() {
+export default function FinishScreen() {
   const styles = useStyles();
   const qc = useQueryClient();
   const cam = useRef<CameraView>(null);
@@ -53,7 +37,7 @@ function NativeFinish() {
       const out = await ctx.renderAsync();
       const res = await out.saveAsync({ compress: 0.7, format: SaveFormat.JPEG });
       // React Native uploads only file:// or content:// URIs; a bare path fails as "network error"
-      const uri = /^(file|content):\/\//.test(res.uri) ? res.uri : `file://${res.uri}`;
+      const uri = /^[a-z]+:/i.test(res.uri) ? res.uri : `file://${res.uri}`;
       setPhoto({ uri });
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Не удалось сделать фото');
@@ -80,7 +64,8 @@ function NativeFinish() {
     try {
       const fd = new FormData();
       fd.append('qr', qr);
-      fd.append('photo', new File(photo.uri));
+      const file = Platform.OS === 'web' ? await (await fetch(photo.uri)).blob() : new File(photo.uri);
+      fd.append('photo', file, 'photo.jpg');
       finished(await api.post<SessionDto>('/api/student/sessions/finish', fd));
     } catch (e) {
       // the upload may have reached the server even though the answer was lost
