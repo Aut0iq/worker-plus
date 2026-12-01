@@ -12,5 +12,15 @@
 	request_body {
 		max_size 12MB
 	}
-	reverse_proxy server:8080
+	# each password check takes ~19 MB RAM; queue logins so a mass login cannot exhaust the 1 GB VPS
+	handle /api/auth/login {
+		reverse_proxy server:8080 {
+			transport http {
+				max_conns_per_host 3
+			}
+		}
+	}
+	handle {
+		reverse_proxy server:8080
+	}
 }
