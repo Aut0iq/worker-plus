@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { AppState, Platform, type AppStateStatus } from 'react-native';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as Notifications from 'expo-notifications';
 import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/auth';
 import { ApiError } from '@/api/client';
@@ -45,6 +46,13 @@ export default function RootLayout() {
     const sub = AppState.addEventListener('change', (s: AppStateStatus) => {
       if (Platform.OS !== 'web') focusManager.setFocused(s === 'active');
     });
+    return () => sub.remove();
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    // a push means server data changed (hours credited, session confirmed...): refresh what is on screen
+    const sub = Notifications.addNotificationReceivedListener(() => void queryClient.invalidateQueries());
     return () => sub.remove();
   }, []);
 

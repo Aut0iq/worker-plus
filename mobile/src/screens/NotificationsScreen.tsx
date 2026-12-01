@@ -12,7 +12,7 @@ export function useUnreadCount() {
   const { data } = useQuery({
     queryKey: ['notifications-unread'],
     queryFn: () => api.get<{ count: number }>('/api/notifications/unread-count'),
-    refetchInterval: 30_000,
+    refetchInterval: 300_000,
   });
   return data?.count ?? 0;
 }

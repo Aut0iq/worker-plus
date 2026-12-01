@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   RefreshControl,
@@ -31,12 +31,16 @@ export default function StudentHome() {
   const me = useQuery({
     queryKey: ['me'],
     queryFn: () => api.get<UserDto>('/api/me'),
-    refetchInterval: 30_000,
+    refetchInterval: 300_000,
   });
   const active = useQuery({
     queryKey: ['active-session'],
     queryFn: () => api.get<ActiveSessionResponse>('/api/student/sessions/active'),
-    refetchInterval: 15_000,
+    // poll only while the server can change the session: confirmation (15 s) or the 4 h expiry (60 s)
+    refetchInterval: (q) => {
+      const status = q.state.data?.session?.status;
+      return status === 'pending_confirmation' ? 15_000 : status === 'active' ? 60_000 : false;
+    },
   });
 
   const [refreshing, setRefreshing] = useState(false);
@@ -50,6 +54,15 @@ export default function StudentHome() {
   // recomputed every 500ms against the server clock
   const [elapsed, setElapsed] = useState<{ id: string; sec: number } | null>(null);
   const s = active.data?.session ?? null;
+  // a session ending (credited, rejected, expired) changes the balance and the task
+  const prevStatus = useRef(s?.status);
+  useEffect(() => {
+    if (prevStatus.current && prevStatus.current !== s?.status) {
+      void qc.invalidateQueries({ queryKey: ['me'] });
+      void qc.invalidateQueries({ queryKey: ['notifications-unread'] });
+    }
+    prevStatus.current = s?.status;
+  }, [s?.status, qc]);
   useEffect(() => {
     const serverNow = active.data?.server_now;
     const cur = s?.status === 'active' ? s : null;
