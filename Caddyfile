@@ -8,6 +8,13 @@
 			profile shortlived
 		}
 	}
+	# per-request log on the caddy-data volume; fail2ban on the host bans IPs that flood requests
+	log {
+		output file /data/access.log {
+			roll_size 10MiB
+			roll_keep 2
+		}
+	}
 	encode gzip
 	request_body {
 		max_size 12MB
